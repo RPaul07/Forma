@@ -1,0 +1,31 @@
+---
+description: Keep .gitignore current and never commit secrets, confidential drawings, or licensed SDKs
+alwaysApply: true
+---
+
+# Git Security
+
+`.gitignore` at the repository root enforces the security requirements in `PROJECT_CONTEXT.md` section 10. Keep it accurate as the project grows.
+
+## Update `.gitignore` in the same task when
+
+- A new language, framework, tool, or build output is added (for example a new React app, test runner, or Docker setup).
+- A new kind of secret or credential appears (cloud keys, APS credentials, connection strings, certificates).
+- A new file type of confidential engineering data appears (drawing formats, extraction output, reports).
+- A licensed SDK or vendor binary is introduced.
+
+Add patterns under the matching section of `.gitignore`, and tell the user what was added.
+
+## Never commit
+
+- Secrets: `.env` files, connection strings, API keys, tokens, certificates, APS/Azure credentials.
+- Real or client drawings and their extracted data. Only synthetic or explicitly authorized drawings, under `fixtures/synthetic/`.
+- Licensed SDK binaries such as the AutoCAD .NET API or ObjectARX.
+
+Put configuration that must be shared in an example file with placeholder values, such as `.env.example` or `appsettings.Development.example.json`.
+
+## Before every commit or push
+
+- Run `git status` and review every staged file.
+- Do not use `git add .` without first checking that nothing sensitive is staged.
+- If a secret was committed, stop and tell the user. Removing it from the latest commit is not enough: it remains in Git history and must be rotated.

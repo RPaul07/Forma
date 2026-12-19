@@ -1,0 +1,176 @@
+# =====================================================================
+# Project Forma — .gitignore
+# See PROJECT_CONTEXT.md section 10 for the security requirements this
+# file enforces. A pattern here does not untrack a file that is already
+# committed; remove it with `git rm --cached <path>` and rotate any
+# exposed secret.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Secrets and credentials
+# ---------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+secrets.json
+appsettings.*.local.json
+appsettings.Development.json
+!appsettings.Development.example.json
+local.settings.json
+*.publishsettings
+*.pubxml
+*.pubxml.user
+*.azurePubxml
+.azure/
+
+# Keys and certificates
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.jks
+*.keystore
+*.snk
+id_rsa*
+id_ed25519*
+
+# Autodesk Platform Services (APS) credentials and tokens
+aps-credentials*.json
+aps-token*.json
+forge-credentials*.json
+
+# ---------------------------------------------------------------------
+# Confidential drawings and engineering data
+# Only synthetic or explicitly authorized drawings may be committed,
+# and only under fixtures/synthetic/.
+# ---------------------------------------------------------------------
+*.dwg
+*.dxf
+*.dwf
+*.dwfx
+*.bak
+*.dwl
+*.dwl2
+*.sv$
+*.ac$
+*.rvt
+*.rfa
+*.ifc
+*.nwd
+*.nwc
+!fixtures/synthetic/**/*.dwg
+!fixtures/synthetic/**/*.dxf
+
+# Generated extraction output, reports and annotated drawing copies
+output/
+outputs/
+artifacts/
+extraction-output/
+reports/generated/
+
+# ---------------------------------------------------------------------
+# Licensed SDKs and vendor binaries (AutoCAD .NET API, ObjectARX, etc.)
+# ---------------------------------------------------------------------
+sdk/
+vendor/
+lib/autodesk/
+ObjectARX*/
+AcCoreMgd.dll
+AcDbMgd.dll
+AcMgd.dll
+AdWindows.dll
+*.bundle/
+
+# ---------------------------------------------------------------------
+# .NET / C#
+# ---------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.rsuser
+project.lock.json
+project.fragment.lock.json
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+TestResults/
+[Tt]est[Rr]esult*/
+*.trx
+coverage/
+coverage*.json
+coverage*.xml
+*.coverage
+*.coveragexml
+
+# ---------------------------------------------------------------------
+# Node / React / TypeScript
+# ---------------------------------------------------------------------
+node_modules/
+dist/
+build/
+.next/
+.cache/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+playwright-report/
+test-results/
+
+# ---------------------------------------------------------------------
+# Databases and local data
+# ---------------------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+*.dump
+*.backup
+pgdata/
+
+# ---------------------------------------------------------------------
+# Logs and temporary files
+# ---------------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+
+# ---------------------------------------------------------------------
+# Editors and operating systems
+# ---------------------------------------------------------------------
+.DS_Store
+._*
+.AppleDouble
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Cursor: keep shared project rules, ignore local state
+.cursor/*
+!.cursor/rules/

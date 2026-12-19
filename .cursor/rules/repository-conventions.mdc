@@ -1,0 +1,24 @@
+---
+description: Follow the naming conventions in README.md and keep its setup and maintenance sections current
+alwaysApply: true
+---
+
+# Repository Conventions
+
+`README.md` defines the branch, folder, and file naming conventions, plus setup and maintenance instructions.
+
+## Naming
+
+- Follow the "Naming conventions" section of `README.md` for every new branch, folder, and file.
+- Branch names are `<type>/<short-description>` in lowercase kebab-case. Never include a developer name, initials, or date.
+- If something new does not fit an existing convention, propose one, and add it to `README.md` once the user agrees.
+
+## Keep README.md current
+
+Update `README.md` in the same task when:
+
+- A new tool, SDK, runtime, or service becomes required to build or run the project. Add it to "Prerequisites" with its version and install step.
+- Setup steps change, or new configuration is needed (environment variables, local settings, credentials to request).
+- A recurring problem is solved, or a routine upkeep task appears. Add it under "Maintenance" with the exact commands.
+
+Write instructions for a reader with engineering background and limited programming experience: give exact commands and say what each step achieves. Tell the user which README sections changed.

@@ -1,0 +1,32 @@
+---
+description: Read PROJECT_CONTEXT.md before every task and keep it current
+alwaysApply: true
+---
+
+# Project Context
+
+`PROJECT_CONTEXT.md` at the repository root is the source of truth for what Project Forma is, how it is architected, and what is currently in scope.
+
+## Before any task
+
+- Read `PROJECT_CONTEXT.md` in full before planning, answering, or changing anything.
+- Identify which layer and module the task belongs to, and which data contract it touches.
+- Follow section 13, "Instructions for the IDE assistant", and the architecture principles in section 2.
+
+## Keep it current
+
+Update `PROJECT_CONTEXT.md` in the same task whenever any of these change:
+
+- An open decision in section 12 is resolved, or a new one appears.
+- The repository or `src` folder structure changes (section 9).
+- A layer's scope, module list, data contract, or chosen technology changes.
+- A feasibility proof, milestone, or acceptance result is actually achieved or fails.
+
+When updating:
+
+- Edit the existing section rather than appending a changelog.
+- Record only what was decided, built, or tested. Mark anything unverified as unverified.
+- Bump the `Version` line at the top of the file.
+- Tell the user which sections changed.
+
+Do not record guesses, invented engineering values, or untested claims as facts.
