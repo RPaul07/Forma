@@ -1,5 +1,5 @@
 # Project Forma — Master Technical Context
-Version: 0.3 | Status: proposed architecture, pre-feasibility
+Version: 0.9 | Status: proposed architecture, pre-feasibility
 
 ## 1. Project purpose and owner context
 Project Forma is a cloud-first engineering productivity application for automated drawing review, engineering quality assurance (QA), and revision intelligence. Initially target formwork engineering for concrete slabs; eventually expand to structural engineering. Preserve existing AutoCAD workflows, minimize learning curve, and assist rather than replace engineers. The owner has engineering domain knowledge but limited programming experience and intends to hire developers. Explain technical decisions plainly. The immediate business objective is a functional, independently validated demonstration for prospective clients; commercial pricing, licensing model and alternative deployment models are deferred. No customer requirements or production implementation have been established in this context.
@@ -102,7 +102,7 @@ flowchart TD
 ```
 The logical CAD-04 and CAD-06 responsibilities can interleave: establish coordinate frames and units before physical distance/tolerance operations. Do not run unit-dependent geometry on unknown units.
 
-Autodesk Platform Services (APS) is the external cloud platform. Automation API executes jobs. An AppBundle is our packaged custom AutoCAD add-in; an Activity defines the engine, command and arguments and references the AppBundle; a WorkItem is a specific execution with input/output locations. The headless AutoCAD Core Engine opens the DWG and executes our add-in, which uses the AutoCAD managed .NET API to access drawing objects. The add-in is deployed into the Autodesk environment, not hosted as an ordinary Azure web service. Match the selected AutoCAD engine to its supported .NET runtime and SDK; do not assume the same target framework as the backend. C# is the language, .NET the runtime/framework ecosystem, AutoCAD .NET API the CAD-specific interface.
+Autodesk Platform Services (APS) is the external cloud platform. Automation API executes jobs. An AppBundle is our packaged custom AutoCAD add-in; an Activity defines the engine, command and arguments and references the AppBundle; a WorkItem is a specific execution with input/output locations. The headless AutoCAD Core Engine opens the DWG and executes our add-in, which uses the AutoCAD managed .NET API to access drawing objects. The add-in is deployed into the Autodesk environment, not hosted as an ordinary Azure web service. Match the selected AutoCAD engine to its supported .NET runtime and SDK; do not assume the same target framework as the backend. Decided: target the AutoCAD 2027 engine (`Autodesk.AutoCAD+26_0`), which runs .NET 10 (LTS, supported to November 2028; engine removal scheduled March 2032). The AutoCAD 2025/2026 engines (`25_0`/`25_1`) run .NET 8, which is out of Microsoft support. The add-in references the `AutoCAD.NET.Core` 26.0.0 NuGet package (targets `net10.0`), so no ObjectARX download is needed. Verified (December 2026): a throwaway `net10.0` class library referencing `AutoCAD.NET.Core` 26.0.0 and using `DatabaseServices` (transaction, block table, model-space entity iteration) compiles on macOS Apple Silicon with .NET SDK 10.0.405, no errors or warnings. It was not loaded into AutoCAD or run as an APS job, so runtime behavior is unverified. Local add-in testing with AutoCAD Core Console requires AutoCAD for Windows; without it, testing is only possible through APS jobs. C# is the language, .NET the runtime/framework ecosystem, AutoCAD .NET API the CAD-specific interface.
 
 The backend uses OAuth2 service authentication and REST requests to APS; keep credentials server-side. Authorized input/output URLs must have suitable permissions and lifetimes. Verify direct Azure-to-APS transfers; APS OSS staging is a fallback candidate. Worker tracks pending/running/succeeded/failed states, retries transient failures safely, avoids duplicate jobs and persists diagnostics. Queue choice is unresolved: earlier architecture used Azure Service Bus; later Layer 3 proposal used Azure Storage Queue for simplicity. Select after requirements review, not both by default.
 
@@ -252,10 +252,13 @@ Required owner inputs: authorized original/revised structural DWGs, correspondin
 ## 9. Repository organization
 
 ### 9.1 Current repository state
-Hosted at https://github.com/RPaul07/Forma (branch `main`). No application code yet.
+Hosted at https://github.com/RPaul07/Forma (branch `main`). The repository is **public** by owner decision, so everything committed, including this file, is publicly readable; GitHub secret scanning and push protection are enabled. No application code yet.
 ```
 .cursor/rules/          Always-applied assistant rules (project-context, git-security, repository-conventions)
 .gitignore              Excludes secrets, confidential drawings, licensed SDKs, build output
+.env.example            Placeholder APS_CLIENT_ID / APS_CLIENT_SECRET; real values go in ignored .env
+scripts/
+  check-aps-credentials.sh   Requests an APS two-legged token (scope code:all) from .env; prints no secrets
 PROJECT_CONTEXT.md
 README.md
 src/                    One folder per architecture layer, each with its own README
@@ -268,11 +271,12 @@ src/                    One folder per architecture layer, each with its own REA
   reporting-and-visualization/             L7
   shared-data-and-storage-infrastructure/  L8
 ```
-Branch, folder and file naming conventions, setup steps and maintenance procedures are defined in `README.md`. In summary: branches are `<type>/<short-description>` (no developer names); general folders and files use lowercase kebab-case; C# project folders and source files follow .NET PascalCase. How the proposed C# projects in 9.2 map into the layer folders is an open decision (section 12).
+Branch, folder and file naming conventions, setup steps and maintenance procedures are defined in `README.md`. In summary: branches are `<type>/<short-description>` (no developer names); general folders and files use lowercase kebab-case; C# project folders and source files follow .NET PascalCase. C# projects go inside their layer folder (section 9.2).
 
 `.gitignore` ignores all `.dwg`/`.dxf` files except under `fixtures/synthetic/`, plus `.env` files, keys/certificates, APS/Azure credentials, Autodesk SDK binaries, extraction output and build artifacts. Shared configuration goes in placeholder example files such as `.env.example`.
 
-### 9.2 Proposed project organization (suggestion, not existing structure)
+### 9.2 Project organization (decided placement; projects not yet created)
+Decided: each C# project lives inside the layer folder whose responsibility it implements (section 3). Tests stay in a top-level `tests/` folder.
 ```
 PROJECT_CONTEXT.md
 README.md
@@ -281,17 +285,21 @@ docs/
   schemas/
   engineering/
 src/
-  Forma.Cad.Contracts/
-  Forma.Cad.Autodesk.Addin/
-  Forma.Cad.ApsAdapter/
-  Forma.Cad.Processing/
-  Forma.Engineering.Domain/
-  Forma.Engineering.Mapping/
-  Forma.Engineering.Geometry/
-  Forma.Application/
-  Forma.Infrastructure/
-  Forma.Api/
-  Forma.Worker/
+  application-backend/                      L2
+    Forma.Application/
+    Forma.Api/
+    Forma.Worker/
+  cad-integration/                          L3
+    Forma.Cad.Contracts/
+    Forma.Cad.Autodesk.Addin/
+    Forma.Cad.ApsAdapter/
+    Forma.Cad.Processing/
+  central-engineering-data-model/           L4
+    Forma.Engineering.Domain/
+    Forma.Engineering.Mapping/
+    Forma.Engineering.Geometry/
+  shared-data-and-storage-infrastructure/   L8
+    Forma.Infrastructure/
 tests/
   Forma.Cad.Tests/
   Forma.Engineering.Tests/
@@ -310,12 +318,13 @@ CAD: PF-CAD-001 architecture; 002 functional requirements; 003 supported objects
 EDM: PF-EDM-001 architecture; 002 functional requirements; 003 classification; 004 properties/component dictionary; 005 relationships/dependencies; 006 engineering schema; 007 testing/acceptance.
 
 ## 12. Open decisions and limitations
-- APS feasibility, current engine/SDK/runtime compatibility, pricing, licensing, quotas, Xrefs, dynamic/proxy objects, extraction accuracy and authorized file transfer are unverified.
-- Azure and C#/.NET are proposed choices; exact versions, hosting and queue selection not finalized.
+- APS feasibility, licensing, Xrefs, dynamic/proxy objects, extraction accuracy and authorized file transfer are unverified. Engine and runtime are decided (AutoCAD 2027 engine on .NET 10, section 5.1) but not yet proven with a real job. Compiling the add-in on macOS works (section 5.1); running it is unverified.
+- APS account: Free tier, developer hub `Forma`, Server-to-Server app `forma-cad-extraction` with Automation API and Model Derivative API (created December 2026 by the owner). Credentials are stored only in the owner's password manager and local `.env`. Verified December 30, 2026: `scripts/check-aps-credentials.sh` obtained a two-legged token with scope `code:all`. No Automation job has been run yet.
+- APS pricing (checked December 2026 from Autodesk's rate sheet, model in effect since December 8, 2025): Free tier includes 300 AutoCAD Automation processing minutes per month (Paid: 1 token/$3.00 per 12 minutes) and, for Model Derivative, 20 complex jobs, 60 simple jobs and 300,000 basic API calls per month (Paid: $9.00 per 2 complex jobs, $3.00 per 3 simple jobs, $3.00 per 300,000 calls). Exceeding a Free cap suspends that API until the monthly refresh (reported by Autodesk support as the 1st of the month; usage recorded in UTC). Adding paid access to an API removes its Free allowance. Whether a typical formwork DWG counts as a simple or complex Model Derivative job is unverified. Actual feasibility usage not yet measured.
+- .NET 10 SDK is the chosen development SDK. Azure is a proposed choice; hosting and queue selection not finalized.
 - Formal CAD and engineering schemas, mapping rules, supported entity list, geometry tolerances, drawing alignment methods and test targets not finalized.
 - Initial formwork system, approved rules/capacities, representative datasets and engineer sign-off are needed.
 - Viewer identity mapping, report renderer, AI provider and commercial deployment model remain open.
-- How the proposed C# projects (section 9.2) are placed within the kebab-case layer folders under `src/` is not decided.
 - No claim of completed code, tested integration or validated engineering results. This context describes planning, not an audit of a repository.
 
 ## 13. Instructions for the IDE assistant
